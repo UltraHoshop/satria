@@ -1,0 +1,54 @@
+name: Satria npm release
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish to npm using the configured trusted publisher
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Pack Satria
+        run: node scripts/pack-satria.mjs "$RUNNER_TEMP/satria"
+      - name: Test package import
+        run: |
+          mkdir "$RUNNER_TEMP/satria-test"
+          cd "$RUNNER_TEMP/satria-test"
+          npm init --yes > /dev/null
+          npm install --ignore-scripts --no-audit --no-fund "$RUNNER_TEMP"/satria/*.tgz
+          node --input-type=module -e "import assert from 'node:assert/strict'; import { makeWASocket } from '@satriadzk/satria'; assert.equal(typeof makeWASocket, 'function')"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: satria-npm-package
+          path: ${{ runner.temp }}/satria/*.tgz
+          if-no-files-found: error
+
+  publish:
+    if: inputs.publish && github.repository == 'UltraHoshop/satria' && github.ref == 'refs/heads/master'
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+      - uses: actions/download-artifact@v4
+        with:
+          name: satria-npm-package
+          path: release
+      - run: npm publish --access public --ignore-scripts release/*.tgz
