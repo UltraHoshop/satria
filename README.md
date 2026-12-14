@@ -1,3 +1,29 @@
+# Satria
+
+Satria 1.0.0 berbasis [Baileys 7.2.1 dari WhiskeySockets](https://github.com/WhiskeySockets/Baileys/releases/tag/v7.2.1). Paket mempertahankan ekspor, tipe, dan lisensi MIT dari rilis tersebut. Banner terminal dapat diaktifkan dengan `SATRIA_BANNER=1`.
+
+## Pemasangan
+
+Setelah versi 1.0.0 dipublikasikan di npm, tambahkan alias berikut ke `dependencies` di `package.json` bot.
+
+```json
+{
+  "dependencies": {
+    "@whiskeysockets/baileys": "npm:@satriadzk/satria@1.0.0"
+  }
+}
+```
+
+Jalankan `npm install`. Kode dapat tetap mengimpor `@whiskeysockets/baileys` selama menggunakan API yang tersedia di Baileys 7.2.1.
+
+## Penyiapan paket
+
+Dengan Node.js 24 dan `tar` tersedia, jalankan `node scripts/pack-satria.mjs`. Script memverifikasi checksum tarball resmi dan menulis paket Satria ke `dist/satria/`.
+
+Workflow [Satria npm release](.github/workflows/publish.yml) mengemas dan memeriksa impor saat dijalankan secara manual. Setelah rilis pertama dan konfigurasi Trusted Publishing di npm, opsi `publish` dapat dipilih untuk menerbitkan versi baru.
+
+---
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/WhiskeySockets/Baileys/refs/heads/master/Media/readme-banner-dark.png">
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/WhiskeySockets/Baileys/refs/heads/master/Media/readme-banner-light.png">
